@@ -1,0 +1,28 @@
+# PlatformIO
+esp_firmware/.pio/
+bno055_sensor_test/.pio/
+ina226_sensor_test/.pio/
+ultrasonic_sensor_test/.pio/
+gpio_8_9_pwm_test/.pio/
+esp_firmware/a.out
+
+# Android
+android_app/.gradle/
+android_app/build/
+android_app/app/build/
+android_app/local.properties
+android_app/.idea/workspace.xml
+android_app/.idea/navEditor.xml
+android_app/.idea/assetWizardSettings.xml
+
+# Logs / captures
+serial_log.txt
+*.log
+
+# Misc
+*.kate-swp
+*.swp
+.DS_Store
+__pycache__/
+.antigravitycli/
+.claude/settings.local.json

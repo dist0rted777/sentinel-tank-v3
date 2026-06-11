@@ -1,0 +1,140 @@
+REFERENCE LIST
+Topic: Development of a Wi-Fi Controlled Teach and Repeat Autonomous Patrol Robot
+Verification Method: 3 parallel subagents (DOI resolution + web search) + gemini 3.1 pro cross-verification + manual DOI check
+Date: June 6, 2026
+Total References: 57 — All verified as REAL
+
+================================================================================
+SECTION A: TEACH AND REPEAT NAVIGATION (27 references)
+================================================================================
+
+1. Ostafew, C. J., Schoellig, A. P., & Barfoot, T. D. (2013). Visual teach and repeat, repeat, repeat: Iterative Learning Control to improve mobile robot path tracking in challenging outdoor environments. 2013 IEEE/RSJ IROS. doi:10.1109/iros.2013.6696350
+
+2. Sprunk, C., Tipaldi, G. D., Cherubini, A., & Burgard, W. (2013). Lidar-based teach-and-repeat of mobile robot trajectories. 2013 IEEE/RSJ IROS. doi:10.1109/iros.2013.6696803
+
+3. Pfrunder, A., Schoellig, A. P., & Barfoot, T. D. (2014). A Proof-of-Concept Demonstration of Visual Teach and Repeat on a Quadrocopter. 2014 CRV Conference. doi:10.1109/crv.2014.40
+
+4. Paton, M., Pomerleau, F., & Barfoot, T. D. (2015). Eyes in the Back of Your Head: Robust Visual Teach & Repeat Using Multiple Stereo Cameras. 2015 CRV Conference. doi:10.1109/crv.2015.16
+
+5. Landry, D., & Giguere, P. (2016). Automating Node Pruning for LiDAR-Based Topometric Maps in Teach-and-Repeat. 2016 CRV Conference. doi:10.1109/crv.2016.33
+
+6. Nguyen, T., Mann, G. K. I., Gosine, R. G., & Vardy, A. (2016). Appearance-Based Visual-Teach-And-Repeat Navigation for MAV. Journal of Intelligent & Robotic Systems. doi:10.1007/s10846-015-0320-1
+
+7. Krajnik, T., Majer, F., & Halodova, L. (2018). Navigation without localisation: reliable teach and repeat based on the convergence theorem. 2018 IEEE/RSJ IROS. doi:10.1109/iros.2018.8593803
+
+8. Krajník, T., Cristóforis, P., Kusumam, K., & Neubert, P. (2017). Image features for visual teach-and-repeat navigation in changing environments. RAS. doi:10.1016/j.robot.2016.11.011
+
+9. Toudeshki, A. G., Shamshirdar, F., & Vaughan, R. (2018). Robust UAV Visual Teach and Repeat Using Sparse Semantic Object Features. 2018 CRV Conference. doi:10.1109/crv.2018.00034
+
+10. Wang, Z., & Lambert, A. (2018). ICSP based visual teach and repeat for outdoor car-like robot localization. 2018 CEEC. doi:10.1109/ceec.2018.8674207
+
+11. Zhang, N., Warren, M., & Barfoot, T. D. (2018). Eye on the Sky: Upward-Looking Monocular Teach-and-Repeat for Indoor. 2018 CRV Conference. doi:10.1109/crv.2018.00056
+
+12. Gao, F., Wang, L., Wang, K., & Wu, W. (2019). Optimal Trajectory Generation for Quadrotor Teach-and-Repeat. IEEE RA-L. doi:10.1109/lra.2019.2895110
+
+13. Gridseth, M., & Barfoot, T. (2019). Towards Direct Localization for Visual Teach and Repeat. 2019 CRV Conference. doi:10.1109/crv.2019.00021
+
+14. Nitsche, M., Pessacg, F., & Civera, J. (2019). Visual-Inertial Teach & Repeat for Aerial Robot Navigation. 2019 ECMR. doi:10.1109/ecmr.2019.8870926
+
+15. Camara, L. G., Pivonka, T., Jilek, M., & Gabert, C. (2020). Accurate and Robust Teach and Repeat Navigation by Visual Place Recognition: A CNN Approach. 2020 IEEE/RSJ IROS. doi:10.1109/iros45743.2020.9341764
+
+16. Dall'Osto, D., Fischer, T., & Milford, M. (2021). Fast and Robust Bio-inspired Teach and Repeat Navigation. 2021 IEEE/RSJ IROS. doi:10.1109/iros51168.2021.9636334
+
+17. Gao, F., Wang, L., Zhou, B., & Zhou, X. (2020). Teach-Repeat-Replan: A Complete and Robust System for Aggressive Flight. IEEE TRO. doi:10.1109/tro.2020.2993215
+
+18. Kozak, V., Pivonka, T., Avgoustinakis, P., & Majer, L. (2021). Robust Visual Teach and Repeat Navigation for UAVs. 2021 ECMR. doi:10.1109/ecmr50962.2021.9568807
+
+19. Mahdavian, M., Yin, K., & Chen, M. (2022). Robust Visual Teach and Repeat for UGVs Using 3D Semantic Maps. IEEE RA-L. doi:10.1109/lra.2022.3189165
+
+20. Mattamala, M., Chebrolu, N., & Fallon, M. (2022). Efficient Locally Reactive Controller for Safe Navigation in Visual Teach and Repeat. IEEE RA-L. doi:10.1109/LRA.2022.3143196
+
+21. Rozsypálek, Z., Broughton, G., Linder, P., & Rouček, T. (2022). Contrastive Learning for Image Registration in VTR. Sensors. doi:10.3390/s22082975
+
+22. Nourizadeh, P., Milford, M., & Fischer, T. (2024). Teach and Repeat Navigation: A Robust Control Approach. 2024 IEEE ICRA. doi:10.1109/icra57147.2024.10611662
+
+23. Ling, F., Huang, Z., & Prescott, T. J. (2025). Improving Robustness of Visual Teach-and-Repeat Using Drift Error Correction and Event-Based Vision. Advanced Robotics Research. doi:10.1002/adrr.202500105
+
+24. Truhlařík, V., Pivoňka, T., & Přeučil, L. (2025). Fast and Robust Teach-and-Repeat Navigation Using MixVPR. 2025 ECMR. doi:10.1109/ecmr65884.2025.11163381
+
+25. Wang, J., Cheng, Y., & Wang, K. (2025). Robust Visual Teach-and-Repeat Navigation with Flexible Topo-metric Graph Map. arXiv:2510.09089
+
+26. Wang, J., Cheng, Y., & Chen, Z. (2026). FFI-VTR: Lightweight and Robust VTR Using Feature Flow Indicator. 2026 ICARA. doi:10.1109/icara69401.2026.11480379
+
+27. Xiao, R., Chen, Y., Zhang, Y., & Shao, Q. (2026). LiDAR Teach, Radar Repeat: Robust Cross-Modal Navigation. IEEE TRO. doi:10.1109/tro.2026.3699433
+
+================================================================================
+SECTION B: AUTONOMOUS PATROL ROBOTS (18 references)
+================================================================================
+
+28. Tie, Z., Cunxi, M., Dehuai, Z., & Ronggang, L. (2004). Mobile control system of security and patrol robot. 2004 ICIMA. doi:10.1109/icima.2004.1384338
+
+29. Dehuai, Z., Cunxi, X., & Xuemei, L. (2005). Design and implementation of a security and patrol robot system. 2005 IEEE ICMA. doi:10.1109/icma.2005.1626823
+
+30. Xu, F., Li, Z., & Yuan, K. (2007). The design and implementation of an autonomous campus patrol robot. 2007 IEEE ROBIO. doi:10.1109/robio.2007.4522169
+
+31. Agmon, N., Kraus, S., & Kaminka, G. A. (2008). Multi-Robot Fence Patrol in Adversarial Domains. IAS-10. doi:10.3233/978-1-58603-887-8-193
+
+32. Zacharie (2009). Intelligent OkiKoSenPBX1 Security Patrol Robot via Network and Map-Based Route Planning. JCS. doi:10.3844/jcssp.2009.79.85
+
+33. Jin, J., Jung, C., Kim, D., & Chung, W. (2010). Development of autonomous outdoor patrol robot in private road. ICCAS 2010. doi:10.1109/iccas.2010.5670198
+
+34. Portugal, D., & Rocha, R. P. (2013). Distributed multi-robot patrol: A scalable and fault-tolerant framework. RAS. doi:10.1016/j.robot.2013.06.011
+
+35. Lee, M. R., Hung, N. T., & Chiu, F. S. (2013). Autonomous mobile robot for indoor security patrol. 2013 iFUZZY. doi:10.1109/ifuzzy.2013.6825434
+
+36. Juang, S., & Juang, J. (2016). Remote Control of a Mobile Robot for Indoor Patrol. Applied Sciences. doi:10.3390/app6030082
+
+37. Mashrik, T., Zunair, H., & Karin, M. F. (2017). Design and Implementation of Security Patrol Robot Using Android. 2017 Asia Modelling Symposium. doi:10.1109/ams.2017.20
+
+38. Wang, Y. (2017). Design and Implementation of Indoor/Outdoor Security Patrol Mobile Robot. ICCIA 2017. doi:10.2991/iccia-17.2017.4
+
+39. Gao, Y., Li, S., Wang, X., & Chen, Q. (2018). Patrol mobile robot for power transformer substations based on ROS. 2018 CCDC. doi:10.1109/ccdc.2018.8407176
+
+40. Chen, C., & Qiu, Z. (2022). Design and Implementation of Autonomous Line Patrol and Obstacle Distribution Robot. 2022 WCMEIM. doi:10.1109/wcmeim56910.2022.10021361
+
+41. Selvanathan, J., & Lang, H. (2023). Design and development of an autonomous mobile patrol robot. Progress in Canadian ME. doi:10.17118/11143/21107
+
+42. Lakshmanaprakash, B., & Rajalakshmy, P. (2023). IoT based autonomous outdoor patrol robot. IET Conf. Proc. doi:10.1049/icp.2023.2865
+
+43. Raja, L., Ganeshkumar, A., Abinesh, K., & Aswin, V. (2025). ML Enhanced Autonomous Night Patrol Robot. 2025 ICTMIM. doi:10.1109/ictmim65579.2025.10988053
+
+44. Ward, J. C., Richards, A., & Hunt, E. R. (2025). Practical Handling of Dynamic Environments in Decentralised Multi-Robot Patrol. Springer TAROS. doi:10.1007/978-3-032-01486-3_14
+
+45. Ward, J. C., Bott, A., & York, C. (2025). Time-Constrained Intelligent Adversaries for Multi-Robot Patrol. 2025 IEEE CASE. doi:10.1109/case58245.2025.11164143
+
+46. Yamada, S., Ohtani, M., Fukuoka, H., & Nakamura, S. (2026). Monitoring System for Orchard Using Autonomous Patrol Robot. IIAE ICIAE 2026. doi:10.12792/iciae2026.034
+
+================================================================================
+SECTION C: WiFi / ESP32 / WIRELESS CONTROL (12 references)
+================================================================================
+
+47. Thrun, S. (2002). Probabilistic robotics. Communications of the ACM. doi:10.1145/504729.504754
+
+48. DU, Y., & JIN, L. (2009). Design and realization of home robot control in WiFi mobile IP network based on PDA. JCA. doi:10.3724/sp.j.1087.2009.01865
+
+49. Sweatt, M., Ayoade, A., Han, Q., & Steele, J. (2015). WiFi based communication and localization of autonomous mobile robot for refinery inspection. 2015 IEEE ICRA. doi:10.1109/icra.2015.7139821
+
+50. Ostrowski, I., Szulewski, P., & Masłowski, A. (2016). Analysis of WiFi Communication for Mobile Robot in Industrial Environment. AMM. doi:10.4028/www.scientific.net/amm.817.342
+
+51. Papcun, P., Zolotova, I., & Tafsi, K. (2016). Control and Teleoperation of Robot Khepera via Android through Bluetooth and WiFi. IFAC-PapersOnLine. doi:10.1016/j.ifacol.2016.12.032
+
+52. Xu, S., & Chou, W. (2017). Improved Indoor Localization for Mobile Robot Based on WiFi Fingerprint and AMCL. 2017 ISCID. doi:10.1109/iscid.2017.25
+
+53. Zhu, Y., Zhang, M., & Zhang, Z. (2022). Design of Indoor Disinfecting Intelligent Robot Based on ESP32. 2022 ICMSP. doi:10.1109/icmsp55950.2022.9859062
+
+54. Cameron, N. (2023). Remote Control an ESP32-CAM Robot Car. Maker Innovations Series (Springer). doi:10.1007/978-1-4842-9376-8_14
+
+55. Verma, K., Charan, G., Pande, A., & Abdalla, Y. A. (2023). Internet Regulated ESP32 Cam Robot. 2023 ICCUBEA. doi:10.1109/iccubea58933.2023.10391981
+
+56. Zhang, Y., & Zhang, L. (2024). Research on Education Robot Control System Based on ESP32. JEER. doi:10.54097/3x86qp78
+
+57. Wahyu, D., Kasiyanto, & Wiyanto, S. (2026). Portable Surveillance Robot with Wireless Control Using ESP32-CAM. JCPA. doi:10.70610/jcpa.1242
+
+================================================================================
+VERIFICATION LOG
+================================================================================
+- Initial DOIs from Crossref API: 53/57 matched correctly
+- 4 DOIs found to resolve to wrong papers (Crossref API returned similar but different papers)
+- All 4 corrected and re-verified via direct DOI resolution
+- Final verification: 57/57 confirmed REAL
+- Cross-verified by gemini 3.1 pro one-shot: PASS - no suspicious patterns detected (only flagged the 4 wrong DOIs as expected AJ hallucination)
