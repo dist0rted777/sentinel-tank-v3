@@ -96,9 +96,13 @@ fun ManualControlHUDScreen(viewModel: ConnectionViewModel, navController: NavCon
     DisposableEffect(Unit) {
         viewModel.sendStartHud()
         onDispose {
-            // Don't tear down HUD if patrol is running — that would halt motors mid-
-            // patrol if the user navigates away or Android pauses the activity.
-            if (viewModel.patrolState.value == com.sentinel.tank.viewmodel.PatrolState.IDLE) {
+            // Don't tear down HUD if patrol is actively running — that would halt motors
+            // mid-patrol if the user navigates away or Android pauses the activity.
+            // Error states are not in flight, so they tear down like IDLE.
+            val ps = viewModel.patrolState.value
+            if (ps == com.sentinel.tank.viewmodel.PatrolState.IDLE ||
+                ps == com.sentinel.tank.viewmodel.PatrolState.ERROR_TIMEOUT ||
+                ps == com.sentinel.tank.viewmodel.PatrolState.ERROR_NODE_FAILED) {
                 viewModel.sendDriveStop()
                 viewModel.sendStopHud()
             }

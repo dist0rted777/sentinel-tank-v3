@@ -122,7 +122,7 @@ Navigation is set up in `MainActivity.kt` using Navigation Compose.
 4. Execute forward waypoint array (A→B).
 5. Repeat indefinitely.
 
-**`NODE_COMPLETE` handshake:** the firmware sends `NODE_COMPLETE` when a linear or turn node finishes. The app reads it from `nodeCompleteChannel` (a `CONFLATED` Channel). Always `tryReceive()` to drain stale entries before sending a new node command.
+**Node result handshake:** the firmware replies `NODE_COMPLETE` when a linear or turn node finishes successfully, or `NODE_FAILED:reason` when it aborts (encoder stall, watchdog timeout, proximity stop, turn timeout, or an explicit stop command). The app registers a per-node `CompletableDeferred` in `pendingNodeResponse` (an `AtomicReference`) before sending each node command, so a late reply from a previous node can never satisfy the current one. On `NODE_FAILED` the patrol halts in `PatrolState.ERROR_NODE_FAILED` and surfaces the reason via `patrolFailureReason`.
 
 **`ESTOP_OBSTACLE`:** firmware sends this when the US-100 triggers an emergency stop. App increments `_obstacleEstopEvents` (monotonic counter); the HUD screen observes this for one-shot lockout UI.
 
@@ -136,7 +136,8 @@ Navigation is set up in `MainActivity.kt` using Navigation Compose.
 | `HEADING:xxx.xx` | ESP→App | BNO055 yaw in degrees |
 | `TICKS:L,R` | ESP→App | Absolute encoder tick counts |
 | `TURN_DONE:heading` / `TURN_TIMEOUT:err/target` | ESP→App | Turn result |
-| `NODE_COMPLETE` | ESP→App | Node execution finished |
+| `NODE_COMPLETE` | ESP→App | Node executed successfully |
+| `NODE_FAILED:reason` | ESP→App | Node aborted (`stall`/`watchdog`/`proximity`/`turn_timeout`/`abort`); app halts patrol |
 | `ESTOP_OBSTACLE` | ESP→App | Hardware emergency stop |
 | `CALIB:sys,gyro,accel,mag` | ESP→App | BNO055 calibration levels (each 0–3) at 1 Hz |
 | `CALIB_SAVED` / `CALIB_CLEARED` / `CALIB_ERROR:reason` | ESP→App | Calibration command ack |

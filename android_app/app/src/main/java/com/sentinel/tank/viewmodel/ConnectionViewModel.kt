@@ -45,7 +45,8 @@ enum class PatrolState {
     PIVOTING_AT_A,
     MOVING_A_TO_B,
     PIVOTING_AT_B,
-    ERROR_TIMEOUT
+    ERROR_TIMEOUT,
+    ERROR_NODE_FAILED
 }
 
 /**
@@ -148,8 +149,12 @@ class ConnectionViewModel : ViewModel() {
      * Eliminates the conflated-channel race where a late NODE_COMPLETE from node N-1
      * could be consumed as the response for node N.
      */
-    private val pendingNodeResponse = AtomicReference<CompletableDeferred<Unit>?>(null)
+    private val pendingNodeResponse = AtomicReference<CompletableDeferred<String>?>(null)
     private var patrolJob: Job? = null
+
+    /** Human-readable reason for the last patrol failure (timeout or NODE_FAILED). */
+    private val _patrolFailureReason = MutableStateFlow<String?>(null)
+    val patrolFailureReason: StateFlow<String?> = _patrolFailureReason.asStateFlow()
 
     /** Dedicated TX thread for fire-and-forget immediate commands. */
     private val immediateTxExecutor: ExecutorService = Executors.newSingleThreadExecutor { r ->
@@ -198,10 +203,13 @@ class ConnectionViewModel : ViewModel() {
             Log.d(TAG, "Initializing UDP Socket on port $UDP_PORT...")
             
             try {
-                // Bind to port 4210. ReuseAddress allows multiple binds in case of quick restarts
-                val ds = DatagramSocket(UDP_PORT).apply {
+                // Bind to port 4210. reuseAddress must be set BEFORE bind to take effect
+                // (it allows quick rebinds after an app restart), so create the socket
+                // unbound and bind explicitly.
+                val ds = DatagramSocket(null).apply {
                     reuseAddress = true
                     soTimeout = 1000 // Set a read timeout so blocking calls unblock and respect coroutine cancellation
+                    bind(java.net.InetSocketAddress(UDP_PORT))
                 }
                 socket = ds
                 Log.d(TAG, "UDP Socket successfully listening on port $UDP_PORT")
@@ -227,7 +235,14 @@ class ConnectionViewModel : ViewModel() {
                                 // Complete only the deferred that was registered by the patrol loop
                                 // for this specific node. A stale NODE_COMPLETE arriving without a
                                 // pending request is silently dropped.
-                                pendingNodeResponse.get()?.complete(Unit)
+                                pendingNodeResponse.get()?.complete("OK")
+                            }
+                            message.startsWith("NODE_FAILED:") -> {
+                                // Firmware aborted the node (stall, watchdog, proximity, turn
+                                // timeout, or an explicit stop). Delivered to the patrol loop so
+                                // it halts instead of continuing from a wrong position.
+                                Log.w(TAG, "Node failure reported by firmware: $message")
+                                pendingNodeResponse.get()?.complete(message)
                             }
                             message.startsWith("HEARTBEAT") -> {
                                 // Parse on-demand telemetry extensions if present
@@ -612,8 +627,11 @@ class ConnectionViewModel : ViewModel() {
      */
     fun startPatrolReplay() {
         if (_recordingState.value != RecordingState.RECORDING_STOPPED || recordedWaypoints.isEmpty()) return
-        if (_patrolState.value != PatrolState.IDLE && _patrolState.value != PatrolState.ERROR_TIMEOUT) return
+        if (_patrolState.value != PatrolState.IDLE &&
+            _patrolState.value != PatrolState.ERROR_TIMEOUT &&
+            _patrolState.value != PatrolState.ERROR_NODE_FAILED) return
 
+        _patrolFailureReason.value = null
         _patrolState.value = PatrolState.PIVOTING_AT_B
 
         // Reverse path: swap lateral/turn polarity. NOTE: we deliberately do NOT transform
@@ -644,39 +662,27 @@ class ConnectionViewModel : ViewModel() {
                 while (isActive) {
                     // 1. Initial Spin Macro
                     _patrolState.value = PatrolState.PIVOTING_AT_B
-                    if (!awaitNodeResponse("CMD_TURN_180", 8000L)) {
-                        _patrolState.value = PatrolState.ERROR_TIMEOUT
-                        return@launch
-                    }
+                    if (!runPatrolNode("CMD_TURN_180", 8000L)) return@launch
 
                     // 2. Execute Leg 1 (B to A)
                     _patrolState.value = PatrolState.MOVING_B_TO_A
                     for (wp in reverseArray) {
                         if (!isActive) return@launch
                         val payload = "PLAYBACK_NODE:${wp.cmd},${wp.leftTicks},${wp.rightTicks},${wp.headingDeg}"
-                        if (!awaitNodeResponse(payload, 25000L)) {
-                            _patrolState.value = PatrolState.ERROR_TIMEOUT
-                            return@launch
-                        }
+                        if (!runPatrolNode(payload, 25000L)) return@launch
                     }
 
                     // 3. Transition at Boundary A
                     if (!isActive) return@launch
                     _patrolState.value = PatrolState.PIVOTING_AT_A
-                    if (!awaitNodeResponse("CMD_TURN_180", 8000L)) {
-                        _patrolState.value = PatrolState.ERROR_TIMEOUT
-                        return@launch
-                    }
+                    if (!runPatrolNode("CMD_TURN_180", 8000L)) return@launch
 
                     // 4. Execute Leg 2 (A to B)
                     _patrolState.value = PatrolState.MOVING_A_TO_B
                     for (wp in forwardArray) {
                         if (!isActive) return@launch
                         val payload = "PLAYBACK_NODE:${wp.cmd},${wp.leftTicks},${wp.rightTicks},${wp.headingDeg}"
-                        if (!awaitNodeResponse(payload, 25000L)) {
-                            _patrolState.value = PatrolState.ERROR_TIMEOUT
-                            return@launch
-                        }
+                        if (!runPatrolNode(payload, 25000L)) return@launch
                     }
 
                     // 5. Endless Cycle Reset -> Loop back to Step 1
@@ -690,23 +696,46 @@ class ConnectionViewModel : ViewModel() {
     }
 
     /**
-     * Sends one command and suspends until the matching NODE_COMPLETE arrives,
-     * or until [timeoutMs] elapses. Returns false on timeout.
+     * Sends one node command and suspends until its result packet arrives.
+     * Returns true to continue the patrol; on timeout or NODE_FAILED it records
+     * the failure reason, sets the matching error state, and returns false.
+     */
+    private suspend fun runPatrolNode(payload: String, timeoutMs: Long): Boolean {
+        return when (val result = awaitNodeResponse(payload, timeoutMs)) {
+            "OK" -> true
+            null -> {
+                _patrolFailureReason.value = "no response (timeout)"
+                _patrolState.value = PatrolState.ERROR_TIMEOUT
+                false
+            }
+            else -> {
+                _patrolFailureReason.value = result.removePrefix("NODE_FAILED:")
+                _patrolState.value = PatrolState.ERROR_NODE_FAILED
+                // Firmware already stopped the motors when it reported the failure;
+                // send a stop anyway in case that state is somehow out of sync.
+                sendPathPlanningStop()
+                false
+            }
+        }
+    }
+
+    /**
+     * Sends one command and suspends until the matching NODE_COMPLETE ("OK") or
+     * NODE_FAILED:<reason> arrives. Returns null on timeout.
      *
-     * Uses a per-call CompletableDeferred so a late NODE_COMPLETE from a prior
-     * node cannot satisfy this call: only the deferred registered here is completed
+     * Uses a per-call CompletableDeferred so a late response from a prior node
+     * cannot satisfy this call: only the deferred registered here is completed
      * by the listener.
      */
-    private suspend fun awaitNodeResponse(payload: String, timeoutMs: Long): Boolean {
-        val response = CompletableDeferred<Unit>()
+    private suspend fun awaitNodeResponse(payload: String, timeoutMs: Long): String? {
+        val response = CompletableDeferred<String>()
         pendingNodeResponse.set(response)
         sendUdpCommand(payload)
         return try {
             withTimeout(timeoutMs) { response.await() }
-            true
         } catch (e: TimeoutCancellationException) {
-            Log.e(TAG, "Patrol: no NODE_COMPLETE within ${timeoutMs}ms for '$payload'")
-            false
+            Log.e(TAG, "Patrol: no node response within ${timeoutMs}ms for '$payload'")
+            null
         } finally {
             pendingNodeResponse.compareAndSet(response, null)
         }
@@ -719,6 +748,7 @@ class ConnectionViewModel : ViewModel() {
         patrolJob?.cancel()
         patrolJob = null
         sendPathPlanningStop()
+        _patrolFailureReason.value = null
         _patrolState.value = PatrolState.IDLE
     }
 

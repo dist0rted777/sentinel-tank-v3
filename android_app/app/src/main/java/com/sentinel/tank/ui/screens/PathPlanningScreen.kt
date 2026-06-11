@@ -76,6 +76,7 @@ fun PathPlanningScreen(viewModel: ConnectionViewModel, navController: NavControl
     val obstacleEstopEvents by viewModel.obstacleEstopEvents.collectAsState()
     val recordingState by viewModel.recordingState.collectAsState()
     val patrolState by viewModel.patrolState.collectAsState()
+    val patrolFailureReason by viewModel.patrolFailureReason.collectAsState()
     val telemetryStaleAlert by viewModel.telemetryStaleAlert.collectAsState()
     val recordingWarning by viewModel.recordingWarning.collectAsState()
 
@@ -88,17 +89,25 @@ fun PathPlanningScreen(viewModel: ConnectionViewModel, navController: NavControl
     // press/release cycles. Firmware also rejects mid-turn turn commands, but
     // suppressing them here avoids burning UDP bandwidth on dead packets.
     var lastTurnSentMs by remember { mutableStateOf(0L) }
+    // True while the current turn-button press actually dispatched a CMD_TURN_*.
+    // A debounced (suppressed) press must NOT record a waypoint, or the replay
+    // would contain a turn the tank never performed.
+    var turnDispatched by remember { mutableStateOf(false) }
 
     // LazyColumn scroll state for auto-scrolling to newest waypoint
     val waypointListState = rememberLazyListState()
 
     // On-dispose cleanup to ensure we brake the tank if user leaves the screen suddenly.
-    // Skip the tear-down while a patrol is in flight — otherwise navigating away mid-
-    // patrol (or Android pausing the activity) halts the motors and aborts the demo.
+    // Skip the tear-down only while a patrol is actively in flight — otherwise navigating
+    // away mid-patrol (or Android pausing the activity) halts the motors and aborts the
+    // demo. Error states are NOT in flight, so they tear down like IDLE.
     DisposableEffect(Unit) {
         viewModel.sendStartHud()
         onDispose {
-            if (viewModel.patrolState.value == PatrolState.IDLE) {
+            val ps = viewModel.patrolState.value
+            if (ps == PatrolState.IDLE ||
+                ps == PatrolState.ERROR_TIMEOUT ||
+                ps == PatrolState.ERROR_NODE_FAILED) {
                 viewModel.sendPathPlanningStop()
                 viewModel.sendStopHud()
             }
@@ -133,27 +142,18 @@ fun PathPlanningScreen(viewModel: ConnectionViewModel, navController: NavControl
         isLocked = false
     }
 
-    // Hold-to-run streaming loop: Sends UDP packets every 50ms while a button is actively held down
+    // Hold-to-run streaming loop: Sends UDP packets every 50ms while a DIR button is
+    // actively held down. Turn commands are dispatched synchronously in onPressed
+    // (see the turn buttons below) so the waypoint recording can't drift from what
+    // was actually sent.
     LaunchedEffect(activeDirection, isLocked) {
-        if (activeDirection != null && !isLocked) {
-            val dir = activeDirection!!
-            if (dir == "CMD_TURN_L90" || dir == "CMD_TURN_R90") {
-                // Debounce rapid double-presses: a 90° turn takes ~1.5s on the tank;
-                // ignore any retrigger within 4s so we don't queue commands the
-                // firmware will silently reject.
-                val now = android.os.SystemClock.elapsedRealtime()
-                if (now - lastTurnSentMs >= 4000L) {
-                    lastTurnSentMs = now
-                    if (dir == "CMD_TURN_L90") viewModel.sendTurnLeft90()
-                    else viewModel.sendTurnRight90()
-                }
-            } else {
-                while (true) {
-                    // Hardcode speed: 3 for UP/DOWN, 2 for all others
-                    val speed = if (dir == "DIR:UP" || dir == "DIR:DOWN") 3 else 2
-                    viewModel.sendPathPlanningCommand(dir, speed)
-                    delay(50)
-                }
+        val dir = activeDirection
+        if (dir != null && !isLocked && dir.startsWith("DIR:")) {
+            while (true) {
+                // Hardcode speed: 3 for UP/DOWN, 2 for all others
+                val speed = if (dir == "DIR:UP" || dir == "DIR:DOWN") 3 else 2
+                viewModel.sendPathPlanningCommand(dir, speed)
+                delay(50)
             }
         }
     }
@@ -231,6 +231,8 @@ fun PathPlanningScreen(viewModel: ConnectionViewModel, navController: NavControl
                     Text(
                         text = when {
                             patrolState == PatrolState.ERROR_TIMEOUT -> "PATROL FAILED: TIMEOUT"
+                            patrolState == PatrolState.ERROR_NODE_FAILED ->
+                                "PATROL FAILED: ${(patrolFailureReason ?: "NODE").uppercase()}"
                             patrolState == PatrolState.MOVING_B_TO_A -> "PATROL: MOVING B TO A"
                             patrolState == PatrolState.MOVING_A_TO_B -> "PATROL: MOVING A TO B"
                             patrolState == PatrolState.PIVOTING_AT_A -> "PIVOTING AT A"
@@ -243,6 +245,7 @@ fun PathPlanningScreen(viewModel: ConnectionViewModel, navController: NavControl
                         color = when {
                             isLocked -> Color(0xFFFF2A2A)
                             patrolState == PatrolState.ERROR_TIMEOUT -> Color(0xFFFF2A2A)
+                            patrolState == PatrolState.ERROR_NODE_FAILED -> Color(0xFFFF2A2A)
                             patrolState != PatrolState.IDLE -> NeonGreenGlow
                             recordingState == RecordingState.RECORDING -> NeonRed
                             else -> NeonGreen
@@ -309,14 +312,26 @@ fun PathPlanningScreen(viewModel: ConnectionViewModel, navController: NavControl
                             onPressed = {
                                 viewModel.lastButtonPressTimeMs = android.os.SystemClock.elapsedRealtime()
                                 activeDirection = it
+                                // Debounce rapid double-presses: a 90° turn takes ~1.5s on the
+                                // tank; ignore any retrigger within 4s. Dispatch synchronously so
+                                // a suppressed press can be excluded from the recording on release.
+                                val now = android.os.SystemClock.elapsedRealtime()
+                                turnDispatched = if (now - lastTurnSentMs >= 4000L) {
+                                    lastTurnSentMs = now
+                                    viewModel.sendTurnLeft90()
+                                    true
+                                } else false
                             },
                             onReleased = {
                                 val releasedDir = activeDirection
                                 activeDirection = null
-                                if (releasedDir != "CMD_TURN_L90" && releasedDir != "CMD_TURN_R90") {
+                                if (releasedDir == "CMD_TURN_L90" || releasedDir == "CMD_TURN_R90") {
+                                    if (turnDispatched) viewModel.appendWaypoint(releasedDir)
+                                } else {
                                     viewModel.sendPathPlanningStop()
+                                    if (releasedDir != null) viewModel.appendWaypoint(releasedDir)
                                 }
-                                if (releasedDir != null) viewModel.appendWaypoint(releasedDir)
+                                turnDispatched = false
                             }
                         )
                         // Symmetric blank neutral center display element
@@ -353,14 +368,24 @@ fun PathPlanningScreen(viewModel: ConnectionViewModel, navController: NavControl
                             onPressed = {
                                 viewModel.lastButtonPressTimeMs = android.os.SystemClock.elapsedRealtime()
                                 activeDirection = it
+                                // Same synchronous dispatch + debounce as TURN_L90.
+                                val now = android.os.SystemClock.elapsedRealtime()
+                                turnDispatched = if (now - lastTurnSentMs >= 4000L) {
+                                    lastTurnSentMs = now
+                                    viewModel.sendTurnRight90()
+                                    true
+                                } else false
                             },
                             onReleased = {
                                 val releasedDir = activeDirection
                                 activeDirection = null
-                                if (releasedDir != "CMD_TURN_L90" && releasedDir != "CMD_TURN_R90") {
+                                if (releasedDir == "CMD_TURN_L90" || releasedDir == "CMD_TURN_R90") {
+                                    if (turnDispatched) viewModel.appendWaypoint(releasedDir)
+                                } else {
                                     viewModel.sendPathPlanningStop()
+                                    if (releasedDir != null) viewModel.appendWaypoint(releasedDir)
                                 }
-                                if (releasedDir != null) viewModel.appendWaypoint(releasedDir)
+                                turnDispatched = false
                             }
                         )
                     }

@@ -419,6 +419,22 @@ void triggerObstacleEmergencyStop(const char* source) {
     sendEstopObstaclePacket();
 }
 
+// Aborts an in-flight EXEC_LINEAR_NODE and tells the client it failed.
+// Without this, stop commands only zero the motors for one loop iteration —
+// the linear-node branch re-applies PWM until tick target or watchdog.
+void abortLinearNodeIfActive(const char* reason) {
+    if (currentExecState != EXEC_LINEAR_NODE) return;
+    currentExecState = EXEC_IDLE;
+    stopAllMotors();
+    char msg[48];
+    snprintf(msg, sizeof(msg), "NODE_FAILED:%s", reason);
+    IPAddress replyIp = hasUdpClient ? lastUdpClientIp : IPAddress(192, 168, 4, 255);
+    udpServer.beginPacket(replyIp, localPort);
+    udpServer.print(msg);
+    udpServer.endPacket();
+    Serial.printf("[PATROL_ENGINE] Linear node ABORTED (%s). Sent '%s'.\n", reason, msg);
+}
+
 void serviceHudProximitySafety(unsigned long currentMillis) {
     if (!hud_active || (currentMillis - lastHudUltrasonicTime < hudUltrasonicInterval)) {
         return;
@@ -607,6 +623,8 @@ void loop() {
                 hud_active = false;
                 lastManualDriveTime = 0;
                 activeManualThrottleY = 0.0f;
+                currentTurnAction = TURN_NONE;
+                abortLinearNodeIfActive("abort");
                 stopAllMotors();
                 Serial.println("[UDP CMD] Received 'STOP_HUD'. Manual drive HUD disabled and motors stopped.");
             } else if (command.startsWith("DIR:")) {
@@ -615,6 +633,7 @@ void loop() {
                 phase_4_active = false;
                 phase_5_active = false;
                 currentTurnAction = TURN_NONE;
+                abortLinearNodeIfActive("abort");
                 ensureEncoderInterruptsAttached();
                 
                 if (command == "DIR:STOP") {
@@ -666,6 +685,7 @@ void loop() {
                     phase_4_active = false;
                     phase_5_active = false;
                     currentTurnAction = TURN_NONE;
+                    abortLinearNodeIfActive("abort");
                     ensureEncoderInterruptsAttached();
                     if (obstacleForwardLockout && yAxis > 0.0f) {
                         triggerObstacleEmergencyStop("forward_drive_drop");
@@ -734,6 +754,7 @@ void loop() {
                 phase_4_active = false;
                 phase_3_active = false;
                 currentTurnAction = TURN_NONE;
+                abortLinearNodeIfActive("abort");
                 lastJogTimeL = 0;
                 lastJogTimeR = 0;
                 stopAllMotors();
@@ -1170,9 +1191,11 @@ void loop() {
 
             delay(20); // Small delay to prevent UDP packet drop/collision at the receiver
 
-            // Send NODE_COMPLETE handshake for autonomous patrol loops
+            // Send node-result handshake for autonomous patrol loops. A timed-out
+            // turn left the heading wrong — report failure so the patrol halts
+            // instead of continuing from a bad orientation.
             udpServer.beginPacket(replyIp, localPort);
-            udpServer.print("NODE_COMPLETE");
+            udpServer.print(timeoutTriggered ? "NODE_FAILED:turn_timeout" : "NODE_COMPLETE");
             udpServer.endPacket();
             stopAllMotors();
             currentTurnAction = TURN_NONE;
@@ -1257,13 +1280,21 @@ void loop() {
                 Serial.printf("[PATROL_ENGINE] Proximity Alert! Sonar triggered safety stop (< 25 cm). Aborting linear translation.\n");
             }
 
-            // Transmit high-priority NODE_COMPLETE packet
+            // Transmit high-priority node result packet. Failures must NOT report
+            // NODE_COMPLETE — the app would treat the node as executed and continue
+            // the patrol from the wrong physical position.
+            const char* resultMsg = "NODE_COMPLETE";
+            if (!targetReached) {
+                if (encoderStalled)       resultMsg = "NODE_FAILED:stall";
+                else if (watchdogTimeout) resultMsg = "NODE_FAILED:watchdog";
+                else                      resultMsg = "NODE_FAILED:proximity";
+            }
             IPAddress replyIp = hasUdpClient ? lastUdpClientIp : IPAddress(192, 168, 4, 255);
             udpServer.beginPacket(replyIp, localPort);
-            udpServer.print("NODE_COMPLETE");
+            udpServer.print(resultMsg);
             udpServer.endPacket();
 
-            Serial.println("[PATROL_ENGINE] Sent NODE_COMPLETE handshake clearance back to phone client.");
+            Serial.printf("[PATROL_ENGINE] Sent '%s' handshake back to phone client.\n", resultMsg);
         } else {
             // 3. Proportional Compass correction & motor drive
             int leftPwm = currentLinearCmdIsUp ? (LINEAR_BASE_PWM - (int)pwmOffset) : (LINEAR_BASE_PWM + (int)pwmOffset);
