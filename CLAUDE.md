@@ -35,7 +35,7 @@ Sensor test subprojects (`bno055_sensor_test/`, `ina226_sensor_test/`, `ultrason
 3. **Phase 1** — US-100 ultrasonic telemetry at 150ms cadence.
 4. **Phase 2 / HUD / Phase 5** — BNO055 IMU heading telemetry at 100ms cadence.
 5. **Phase 3 & 4** — motor jog control with 250ms safety watchdog timeout.
-6. **Turn state machine** — closed-loop IMU-guided spin turns (L90/R90/180) at 40% PWM with 2° tolerance + 100ms dwell.
+6. **Turn state machine** — closed-loop IMU-guided spin turns (L90/R90/180) at 40% PWM with tick/heading-gated creep deceleration (drops to `TURN_CREEP_PWM` once encoder ticks reach 75% of the calibrated expected total, or heading error ≤ 25°), 2° tolerance + 100ms dwell. Ticks-per-degree comes from the `CMD_CALIB_TURN` 360° self-calibration spin, persisted in NVS (`turn_calib/tpd`).
 7. **`EXEC_LINEAR_NODE`** — proportional compass-corrected straight-line drives using right encoder as primary termination signal.
 8. **HUD manual drive** — 250ms dead-man timeout; compass-locked forward (`DIR:UP,3`).
 9. **Odometry tick broadcast** — `TICKS:L,R` every 100ms while Phase 4 or HUD is active.
@@ -141,6 +141,7 @@ Navigation is set up in `MainActivity.kt` using Navigation Compose.
 | `ESTOP_OBSTACLE` | ESP→App | Hardware emergency stop |
 | `CALIB:sys,gyro,accel,mag` | ESP→App | BNO055 calibration levels (each 0–3) at 1 Hz |
 | `CALIB_SAVED` / `CALIB_CLEARED` / `CALIB_ERROR:reason` | ESP→App | Calibration command ack |
+| `TURN_CALIB_DONE:tpd` / `TURN_CALIB_ERROR:reason` | ESP→App | Turn-encoder calibration result (`tpd` = ticks per degree; reasons: `busy`/`no_bno`/`timeout`) |
 | `START_DIAG` / `STOP_DIAG` | App→ESP | Toggle INA226 voltage telemetry |
 | `START_HUD` / `STOP_HUD` | App→ESP | Toggle manual drive mode |
 | `DRIVE:x,y,speed` | App→ESP | Joystick drive (x/y in [-1,1], speed 0–5) |
@@ -150,3 +151,4 @@ Navigation is set up in `MainActivity.kt` using Navigation Compose.
 | `START_PHASE_N` / `STOP_PHASE_N` | App→ESP | Test wizard phase control (N=1–5) |
 | `STOP_WIZARD` | App→ESP | Kill all phase/motor state |
 | `CALIB_SAVE` / `CALIB_CLEAR` | App→ESP | Persist / wipe BNO055 offsets in NVS (`bno_calib/offsets`) |
+| `CMD_CALIB_TURN` | App→ESP | 360° self-calibration spin: measures encoder ticks-per-degree for turn deceleration, persists to NVS (`turn_calib/tpd`) |

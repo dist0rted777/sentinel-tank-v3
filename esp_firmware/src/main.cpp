@@ -76,13 +76,32 @@ const unsigned long TURN_MAX_TIMEOUT_90_MS = 3500;   // 3.5s safety watchdog tim
 const unsigned long TURN_MAX_TIMEOUT_180_MS = 6000;  // 6.0s safety watchdog timeout for 180 deg turn
 const float TURN_TOLERANCE = 2.0f; // Stop when within 2° of target heading (with dwell)
 
-enum TurnAction { TURN_NONE, TURN_L90, TURN_R90, TURN_180 };
+enum TurnAction { TURN_NONE, TURN_L90, TURN_R90, TURN_180, TURN_CALIB };
 TurnAction currentTurnAction = TURN_NONE;  // Only accessed from loop(), no volatile needed
 unsigned long turnStartTime = 0;
 unsigned long turnMaxTimeout = 0;
 unsigned long turnDwellStartTime = 0; // Tracks consecutive time spent within tolerance
 float turnStartHeading = 0.0f;    // Heading when turn began (for logging)
 float turnTargetHeading = 0.0f;   // The EXACT heading we want to reach
+
+// Encoder-gated turn deceleration: full PWM until the tick count nears the
+// expected total for the turn angle (or heading error shrinks), then creep so
+// momentum doesn't carry the tank past the target. Ticks-per-degree comes from
+// the CMD_CALIB_TURN 360° self-calibration spin, persisted in NVS.
+const float   TURN_DECEL_TICK_FRACTION = 0.75f; // creep once ticks reach 75% of expected
+const float   TURN_DECEL_HEADING_ERR   = 25.0f; // or once heading error <= 25°
+const uint8_t TURN_SPIN_PWM  = 102;             // ~40% full spin speed
+const uint8_t TURN_CREEP_PWM = 85;              // ~33% creep speed (raise if tank stalls)
+const unsigned long TURN_CALIB_TIMEOUT_MS = 15000;
+const char* TURN_CALIB_NS  = "turn_calib";
+const char* TURN_CALIB_KEY = "tpd";
+
+float    turnTicksPerDeg = 0.0f;      // loaded from NVS; 0 = uncalibrated, tick gate disabled
+uint32_t turnStartLeftTicks = 0;
+uint32_t turnStartRightTicks = 0;
+uint32_t turnExpectedTicks = 0;       // ticksPerDeg * turn angle; 0 = tick gate disabled
+float calibCumRotation = 0.0f;        // signed degrees integrated during a TURN_CALIB spin
+float calibLastHeading = 0.0f;
 
 float simHeading = 0.0f; // Track simulated heading globally
 
@@ -162,6 +181,23 @@ void ensureEncoderInterruptsAttached() {
         encoderInterruptsAttached = true;
         Serial.println("[ENCODER] A3144 interrupts attached on GPIO4/GPIO5.");
     }
+}
+
+// Common setup for all closed-loop spin turns (manual, playback, calibration).
+// Captures encoder baselines as deltas — the global counters must NOT be reset
+// here because the TICKS telemetry feeds the app's recording baselines.
+void beginTurn(TurnAction action, float angleOffsetDeg, unsigned long timeoutMs) {
+    currentTurnAction = action;
+    turnStartTime = millis();
+    turnDwellStartTime = 0;
+    turnMaxTimeout = timeoutMs;
+    turnStartHeading = getCurrentHeading();
+    turnTargetHeading = normalizeAngle(turnStartHeading + angleOffsetDeg);
+    ensureEncoderInterruptsAttached();
+    turnStartLeftTicks = left_tick_count;
+    turnStartRightTicks = right_tick_count;
+    turnExpectedTicks = (turnTicksPerDeg > 0.0f)
+        ? (uint32_t)(turnTicksPerDeg * fabsf(angleOffsetDeg)) : 0;
 }
 
 float clampUnit(float value) {
@@ -560,6 +596,16 @@ void setup() {
         calibStore.end();
     }
 
+    // Restore turn ticks-per-degree (from a previous CMD_CALIB_TURN spin), if any.
+    calibStore.begin(TURN_CALIB_NS, true);  // read-only
+    turnTicksPerDeg = calibStore.getFloat(TURN_CALIB_KEY, 0.0f);
+    calibStore.end();
+    if (turnTicksPerDeg > 0.0f) {
+        Serial.printf("[TURN_CALIB] Restored %.3f ticks/° from NVS.\n", turnTicksPerDeg);
+    } else {
+        Serial.println("[TURN_CALIB] No turn calibration in NVS. Tick-gated deceleration disabled until CMD_CALIB_TURN runs.");
+    }
+
     // Start Access Point Config
     if (!WiFi.softAPConfig(localIP, gatewayIP, subnetMask)) {
         Serial.println("[WIFI] AP config failed!");
@@ -770,37 +816,43 @@ void loop() {
                 if (currentTurnAction != TURN_NONE) {
                     Serial.println("[UDP CMD] Ignoring 'CMD_TURN_L90': turn already in flight.");
                 } else {
-                    currentTurnAction = TURN_L90;
-                    turnStartTime = millis();
-                    turnDwellStartTime = 0;
-                    turnMaxTimeout = TURN_MAX_TIMEOUT_90_MS;
-                    turnStartHeading = getCurrentHeading();
-                    turnTargetHeading = normalizeAngle(turnStartHeading - 90.0f);
+                    beginTurn(TURN_L90, -90.0f, TURN_MAX_TIMEOUT_90_MS);
                     Serial.printf("[UDP CMD] Received 'CMD_TURN_L90'. Start: %.2f° -> Target: %.2f°\n", turnStartHeading, turnTargetHeading);
                 }
             } else if ((phase_5_active || hud_active) && command == "CMD_TURN_R90") {
                 if (currentTurnAction != TURN_NONE) {
                     Serial.println("[UDP CMD] Ignoring 'CMD_TURN_R90': turn already in flight.");
                 } else {
-                    currentTurnAction = TURN_R90;
-                    turnStartTime = millis();
-                    turnDwellStartTime = 0;
-                    turnMaxTimeout = TURN_MAX_TIMEOUT_90_MS;
-                    turnStartHeading = getCurrentHeading();
-                    turnTargetHeading = normalizeAngle(turnStartHeading + 90.0f);
+                    beginTurn(TURN_R90, 90.0f, TURN_MAX_TIMEOUT_90_MS);
                     Serial.printf("[UDP CMD] Received 'CMD_TURN_R90'. Start: %.2f° -> Target: %.2f°\n", turnStartHeading, turnTargetHeading);
                 }
             } else if (command == "CMD_TURN_180") {
                 if (currentTurnAction != TURN_NONE) {
                     Serial.println("[UDP CMD] Ignoring 'CMD_TURN_180': turn already in flight.");
                 } else {
-                    currentTurnAction = TURN_180;
-                    turnStartTime = millis();
-                    turnDwellStartTime = 0;
-                    turnMaxTimeout = TURN_MAX_TIMEOUT_180_MS;
-                    turnStartHeading = getCurrentHeading();
-                    turnTargetHeading = normalizeAngle(turnStartHeading + 180.0f);
+                    beginTurn(TURN_180, 180.0f, TURN_MAX_TIMEOUT_180_MS);
                     Serial.printf("[UDP CMD] Received 'CMD_TURN_180'. Start: %.2f° -> Target: %.2f°\n", turnStartHeading, turnTargetHeading);
+                }
+            } else if (command == "CMD_CALIB_TURN") {
+                // Self-calibration: spin 360° CW at the normal turn speed (so track
+                // slippage matches real turns), count encoder ticks, derive ticks/degree.
+                IPAddress replyIp = hasUdpClient ? lastUdpClientIp : IPAddress(192, 168, 4, 255);
+                if (currentTurnAction != TURN_NONE || currentExecState != EXEC_IDLE) {
+                    Serial.println("[TURN_CALIB] Refused: motion already in flight.");
+                    udpServer.beginPacket(replyIp, localPort);
+                    udpServer.print("TURN_CALIB_ERROR:busy");
+                    udpServer.endPacket();
+                } else if (!bnoInitialized) {
+                    // Calibrating against the simulated heading would be meaningless.
+                    Serial.println("[TURN_CALIB] Refused: BNO055 not initialized.");
+                    udpServer.beginPacket(replyIp, localPort);
+                    udpServer.print("TURN_CALIB_ERROR:no_bno");
+                    udpServer.endPacket();
+                } else {
+                    beginTurn(TURN_CALIB, 0.0f, TURN_CALIB_TIMEOUT_MS);
+                    calibCumRotation = 0.0f;
+                    calibLastHeading = turnStartHeading;
+                    Serial.printf("[TURN_CALIB] Starting 360° calibration spin. Start: %.2f°\n", turnStartHeading);
                 }
             } else if (command.startsWith("PLAYBACK_NODE:") &&
                        currentTurnAction == TURN_NONE &&
@@ -837,13 +889,9 @@ void loop() {
                                       cmdStr, lTarget, rTarget, targetHeadingDeg);
                     } else if (cmdType == "CMD_TURN_L90" || cmdType == "CMD_TURN_R90" || cmdType == "CMD_TURN_180") {
                         stopAllMotors();
-                        currentTurnAction = (cmdType == "CMD_TURN_L90") ? TURN_L90 : ((cmdType == "CMD_TURN_R90") ? TURN_R90 : TURN_180);
-                        turnStartTime = millis();
-                        turnDwellStartTime = 0;
-                        turnMaxTimeout = (cmdType == "CMD_TURN_180") ? TURN_MAX_TIMEOUT_180_MS : TURN_MAX_TIMEOUT_90_MS;
-                        turnStartHeading = getCurrentHeading();
+                        TurnAction action = (cmdType == "CMD_TURN_L90") ? TURN_L90 : ((cmdType == "CMD_TURN_R90") ? TURN_R90 : TURN_180);
                         float angleOffset = (cmdType == "CMD_TURN_L90") ? -90.0f : ((cmdType == "CMD_TURN_R90") ? 90.0f : 180.0f);
-                        turnTargetHeading = normalizeAngle(turnStartHeading + angleOffset);
+                        beginTurn(action, angleOffset, (cmdType == "CMD_TURN_180") ? TURN_MAX_TIMEOUT_180_MS : TURN_MAX_TIMEOUT_90_MS);
                         Serial.printf("[PATROL_ENGINE] Activated Turn Node -> Cmd: %s | Start: %.2f° -> Target: %.2f°\n", cmdStr, turnStartHeading, turnTargetHeading);
                     } else {
                         // Safe Dry-Run Mock Echo Handshake for other commands
@@ -1077,19 +1125,76 @@ void loop() {
 #endif
             digitalWrite(MOTOR_R_RPWM, LOW);
         }
+    } else if (currentTurnAction == TURN_CALIB) {
+        // Calibration spin: rotate 360° CW at the normal turn speed (so track
+        // slippage matches real turns), integrating IMU rotation until a full
+        // revolution, then derive ticks-per-degree from the encoder deltas.
+        // Only reachable with a live BNO055 (CMD_CALIB_TURN refuses otherwise).
+        unsigned long now = millis();
+        float currentHeading = getCurrentHeading();
+        calibCumRotation += getAngleDifference(currentHeading, calibLastHeading);
+        calibLastHeading = currentHeading;
+
+        bool spinComplete = fabsf(calibCumRotation) >= 360.0f;
+        bool timeoutTriggered = (now - turnStartTime >= turnMaxTimeout);
+
+        if (!spinComplete && !timeoutTriggered) {
+            // Spin CW (Left FORWARD, Right REVERSE) — same writes as a real CW turn
+#if ESP_ARDUINO_VERSION >= ESP_ARDUINO_VERSION_VAL(3, 0, 0)
+            ledcWrite(MOTOR_L_RPWM, TURN_SPIN_PWM);
+            ledcWrite(MOTOR_L_RPWM_ALT, TURN_SPIN_PWM);
+            ledcWrite(MOTOR_L_LPWM, 0);
+            ledcWrite(MOTOR_R_RPWM, TURN_SPIN_PWM);
+            ledcWrite(MOTOR_R_LPWM, 0);
+#else
+            ledcWrite(2, TURN_SPIN_PWM);
+            ledcWrite(3, TURN_SPIN_PWM);
+            ledcWrite(4, 0);
+            ledcWrite(0, TURN_SPIN_PWM);
+            ledcWrite(1, 0);
+#endif
+            digitalWrite(MOTOR_L_LPWM, LOW);
+            digitalWrite(MOTOR_R_LPWM, LOW);
+        } else {
+            stopAllMotors();
+            currentTurnAction = TURN_NONE;
+            char calibMsg[48];
+            if (spinComplete) {
+                uint32_t leftDelta = left_tick_count - turnStartLeftTicks;
+                uint32_t rightDelta = right_tick_count - turnStartRightTicks;
+                float tpd = (float)max(leftDelta, rightDelta) / 360.0f;
+                calibStore.begin(TURN_CALIB_NS, false);
+                calibStore.putFloat(TURN_CALIB_KEY, tpd);
+                calibStore.end();
+                turnTicksPerDeg = tpd;
+                snprintf(calibMsg, sizeof(calibMsg), "TURN_CALIB_DONE:%.3f", tpd);
+                Serial.printf("[TURN_CALIB] Done. L=%u R=%u ticks over 360° -> %.3f ticks/° (saved to NVS).\n",
+                              (unsigned)leftDelta, (unsigned)rightDelta, tpd);
+            } else {
+                snprintf(calibMsg, sizeof(calibMsg), "TURN_CALIB_ERROR:timeout");
+                Serial.printf("[TURN_CALIB] Timeout after %.1f° of rotation. Calibration NOT saved.\n",
+                              fabsf(calibCumRotation));
+            }
+            IPAddress replyIp = hasUdpClient ? lastUdpClientIp : IPAddress(192, 168, 4, 255);
+            udpServer.beginPacket(replyIp, localPort);
+            udpServer.print(calibMsg);
+            udpServer.endPacket();
+        }
     } else if (currentTurnAction != TURN_NONE) {
         unsigned long now = millis();
 
         // Periodically simulate heading changes in software mode if BNO055 is not physically active
         // NOTE: Update simHeading BEFORE reading getCurrentHeading() to avoid 1-iteration lag
         static unsigned long lastSimTurnTime = 0;
+        static uint8_t lastSpinPwm = TURN_SPIN_PWM; // previous iteration's duty, scales the sim rate
         if (!bnoInitialized && (now - lastSimTurnTime >= 20)) {
             lastSimTurnTime = now;
-            // 45% speed spins the tank at ~90 deg/second (1.8 deg per 20ms)
+            // 40% duty spins the tank at ~90 deg/second (1.8 deg per 20ms); creep slows it proportionally
+            float simStep = 1.8f * ((float)lastSpinPwm / (float)TURN_SPIN_PWM);
             if (currentTurnAction == TURN_L90) {
-                simHeading -= 1.8f;
+                simHeading -= simStep;
             } else if (currentTurnAction == TURN_R90 || currentTurnAction == TURN_180) {
-                simHeading += 1.8f;
+                simHeading += simStep;
             }
             simHeading = normalizeAngle(simHeading);
         }
@@ -1097,6 +1202,19 @@ void loop() {
         float currentHeading = getCurrentHeading();
         float headingErrorSigned = getAngleDifference(currentHeading, turnTargetHeading);
         float headingError = fabsf(headingErrorSigned);
+
+        // Encoder/heading-gated deceleration: drop to creep speed before reaching
+        // the target so momentum can't carry the tank past it. The tick gate fires
+        // at a fraction of the calibrated expected total (0 = uncalibrated, gate
+        // off); the heading gate also slows post-overshoot correction spins so
+        // the tank stops oscillating across the target at full speed.
+        uint32_t tickProgress = max(left_tick_count - turnStartLeftTicks,
+                                    right_tick_count - turnStartRightTicks);
+        bool nearTarget = (turnExpectedTicks > 0 &&
+                           tickProgress >= (uint32_t)(turnExpectedTicks * TURN_DECEL_TICK_FRACTION))
+                       || (headingError <= TURN_DECEL_HEADING_ERR);
+        uint8_t spinPwm = nearTarget ? TURN_CREEP_PWM : TURN_SPIN_PWM;
+        lastSpinPwm = spinPwm;
 
         // Check closed-loop termination criteria:
         // 1. Heading is within tolerance of target for 100ms consecutive
@@ -1140,15 +1258,15 @@ void loop() {
 #if ESP_ARDUINO_VERSION >= ESP_ARDUINO_VERSION_VAL(3, 0, 0)
                     ledcWrite(MOTOR_L_RPWM, 0);
                     ledcWrite(MOTOR_L_RPWM_ALT, 0);
-                    ledcWrite(MOTOR_L_LPWM, 102); // Left reverse at ~40% speed
+                    ledcWrite(MOTOR_L_LPWM, spinPwm); // Left reverse
                     ledcWrite(MOTOR_R_RPWM, 0);
-                    ledcWrite(MOTOR_R_LPWM, 102); // Right forward at ~40% speed
+                    ledcWrite(MOTOR_R_LPWM, spinPwm); // Right forward
 #else
                     ledcWrite(2, 0);
                     ledcWrite(3, 0);
-                    ledcWrite(4, 102); 
+                    ledcWrite(4, spinPwm);
                     ledcWrite(0, 0);
-                    ledcWrite(1, 102); 
+                    ledcWrite(1, spinPwm);
 #endif
                     digitalWrite(MOTOR_L_RPWM, LOW);
                     digitalWrite(MOTOR_L_RPWM_ALT, LOW);
@@ -1156,16 +1274,16 @@ void loop() {
                 } else {
                     // Target is to the CW: Spin CW (Left FORWARD, Right REVERSE)
 #if ESP_ARDUINO_VERSION >= ESP_ARDUINO_VERSION_VAL(3, 0, 0)
-                    ledcWrite(MOTOR_L_RPWM, 102); // Left forward at ~40% speed
-                    ledcWrite(MOTOR_L_RPWM_ALT, 102);
+                    ledcWrite(MOTOR_L_RPWM, spinPwm); // Left forward
+                    ledcWrite(MOTOR_L_RPWM_ALT, spinPwm);
                     ledcWrite(MOTOR_L_LPWM, 0);
-                    ledcWrite(MOTOR_R_RPWM, 102); // Right reverse at ~40% speed
+                    ledcWrite(MOTOR_R_RPWM, spinPwm); // Right reverse
                     ledcWrite(MOTOR_R_LPWM, 0);
 #else
-                    ledcWrite(2, 102); 
-                    ledcWrite(3, 102); 
+                    ledcWrite(2, spinPwm);
+                    ledcWrite(3, spinPwm);
                     ledcWrite(4, 0);
-                    ledcWrite(0, 102); 
+                    ledcWrite(0, spinPwm);
                     ledcWrite(1, 0);
 #endif
                     digitalWrite(MOTOR_L_LPWM, LOW);

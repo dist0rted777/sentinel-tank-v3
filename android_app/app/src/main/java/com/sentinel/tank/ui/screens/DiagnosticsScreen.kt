@@ -75,6 +75,7 @@ fun DiagnosticsScreen(viewModel: ConnectionViewModel, navController: NavControll
     val calibAccel by viewModel.calibAccel.collectAsState()
     val calibMag by viewModel.calibMag.collectAsState()
     val calibStatus by viewModel.calibStatus.collectAsState()
+    val turnCalibStatus by viewModel.turnCalibStatus.collectAsState()
 
     // Set up navigation-bound UDP control listeners
     DisposableEffect(Unit) {
@@ -344,7 +345,14 @@ fun DiagnosticsScreen(viewModel: ConnectionViewModel, navController: NavControll
                 onStatusConsumed = { viewModel.clearCalibStatus() }
             )
 
-            // 4. BOTTOM: SYSTEM TEST ACTION
+            // 4. TURN ENCODER CALIBRATION PANEL
+            TurnCalibrationPanel(
+                status = turnCalibStatus,
+                isConnected = isConnected,
+                onCalibrate = { viewModel.sendCalibrateTurn() }
+            )
+
+            // 5. BOTTOM: SYSTEM TEST ACTION
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -560,6 +568,77 @@ private fun BnoCalibrationPanel(
                 delay(4000)
                 onStatusConsumed()
             }
+        }
+    }
+}
+
+/**
+ * Turn-encoder calibration panel.
+ *
+ * Triggers the firmware's CMD_CALIB_TURN routine: the tank spins a full 360°
+ * in place while counting encoder ticks, derives ticks-per-degree, and stores
+ * it in NVS. Turns then decelerate to a creep speed before the target heading
+ * instead of overshooting at full speed.
+ */
+@Composable
+private fun TurnCalibrationPanel(
+    status: String?,
+    isConnected: Boolean,
+    onCalibrate: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .border(1.dp, MediumGreyBorder, RoundedCornerShape(8.dp))
+            .background(DarkGreySurface)
+            .padding(20.dp)
+    ) {
+        Text(
+            text = "TURN ENCODER CALIBRATION",
+            color = TextGrey,
+            fontSize = 11.sp,
+            fontFamily = FontFamily.Monospace,
+            letterSpacing = 1.sp
+        )
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        Text(
+            text = "WARNING: the tank will physically spin a full 360° in place. Run on the patrol surface with clear space around it.",
+            color = NeonYellow.copy(alpha = 0.85f),
+            fontSize = 9.sp,
+            fontFamily = FontFamily.Monospace,
+            lineHeight = 13.sp
+        )
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        CyberButton(
+            text = "CALIBRATE TURNS (360° SPIN)",
+            enabled = isConnected,
+            glowColor = NeonYellowGlow,
+            borderColor = if (isConnected) NeonYellow else MediumGreyBorder,
+            textColor = if (isConnected) NeonYellow else TextGrey,
+            modifier = Modifier.fillMaxWidth(),
+            onClick = onCalibrate
+        )
+
+        if (status != null) {
+            Spacer(modifier = Modifier.height(10.dp))
+            val statusColor = when {
+                status.startsWith("Turn calibrated") -> NeonGreen
+                status.startsWith("Calibrating") -> NeonYellow
+                else -> NeonRed
+            }
+            Text(
+                text = status,
+                color = statusColor,
+                fontSize = 10.sp,
+                fontWeight = FontWeight.Bold,
+                fontFamily = FontFamily.Monospace,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth()
+            )
         }
     }
 }

@@ -123,6 +123,10 @@ class ConnectionViewModel : ViewModel() {
     private val _calibStatus = MutableStateFlow<String?>(null)
     val calibStatus: StateFlow<String?> = _calibStatus.asStateFlow()
 
+    /** Turn-encoder calibration (360° spin) result message, or null if none yet. */
+    private val _turnCalibStatus = MutableStateFlow<String?>(null)
+    val turnCalibStatus: StateFlow<String?> = _turnCalibStatus.asStateFlow()
+
     // Diagnostic information for a rich tech UI
     private val _lastHeartbeatTime = MutableStateFlow(0L)
     val lastHeartbeatTime: StateFlow<Long> = _lastHeartbeatTime.asStateFlow()
@@ -321,6 +325,14 @@ class ConnectionViewModel : ViewModel() {
                             message.startsWith("CALIB_ERROR:") -> {
                                 _calibStatus.value = message
                             }
+                            message.startsWith("TURN_CALIB_DONE:") -> {
+                                val tpd = message.removePrefix("TURN_CALIB_DONE:")
+                                _turnCalibStatus.value = "Turn calibrated: $tpd ticks/°"
+                            }
+                            message.startsWith("TURN_CALIB_ERROR:") -> {
+                                val reason = message.removePrefix("TURN_CALIB_ERROR:")
+                                _turnCalibStatus.value = "Turn calib failed: $reason"
+                            }
                         }
                     } catch (e: SocketTimeoutException) {
                         // Timeout hit; loop again and check if viewModelScope isActive
@@ -507,6 +519,16 @@ class ConnectionViewModel : ViewModel() {
     /** Clear the one-shot calibStatus flag once the UI has consumed it. */
     fun clearCalibStatus() {
         _calibStatus.value = null
+    }
+
+    /**
+     * Trigger the firmware's 360° turn-calibration spin (CMD_CALIB_TURN). The tank
+     * physically rotates a full revolution to measure encoder ticks-per-degree,
+     * which the firmware persists and uses to decelerate turns before the target.
+     */
+    fun sendCalibrateTurn() {
+        _turnCalibStatus.value = "Calibrating: tank spinning 360°..."
+        sendUdpCommand("CMD_CALIB_TURN")
     }
 
     // --- Path Planning Recording Methods ---
