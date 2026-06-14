@@ -19,6 +19,9 @@ android_app/.idea/assetWizardSettings.xml
 serial_log.txt
 *.log
 
+# Personal working notes (not part of the submitted report)
+*-knowledge-transfer.md
+
 # Misc
 *.kate-swp
 *.swp
