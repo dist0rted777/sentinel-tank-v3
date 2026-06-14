@@ -25,9 +25,7 @@ Policy: only sources confirmed by WebSearch + WebFetch are inserted; fabricated 
 | Ch 2 §2.1.2 | (Hercog et al., 2023) | Arduino/ESP democratised robotics; researchers/students build capable robots cheaply | Design and Implementation of ESP32-Based IoT Devices | https://doi.org/10.3390/s23156739 | HIGH | WebFetch PMC |
 | Ch 2 §2.1.2 | (Hercog et al., 2023) | ESP32 dual-core Wi-Fi Bluetooth single module for IoT/networked robotics | Design and Implementation of ESP32-Based IoT Devices | https://doi.org/10.3390/s23156739 | HIGH | WebFetch PMC |
 | Ch 2 §2.2.1 | (Furgale and Barfoot, 2010) | Teach-and-repeat avoids map-building/global-path-planning demands | Visual teach and repeat for long-range rover autonomy | https://doi.org/10.1002/rob.20342 | HIGH | Existing verified source |
-| Ch 2 §2.2.1 | (Furgale and Barfoot, 2010) | Paradigm well-suited to repetitive patrol/inspection/transport | Visual teach and repeat for long-range rover autonomy | https://doi.org/10.1002/rob.20342 | HIGH | Existing verified source |
-| Ch 2 §2.2.2 | (Yamauchi et al., 2017) | Tracked-vehicle turning involves skidding → odometry unreliable during rotation | Slip-compensated odometry for tracked vehicle on loose and weak slope | https://doi.org/10.1186/s40648-017-0095-1 | MEDIUM | WebSearch confirmed title/authors/DOI |
-| Ch 2 §2.2.3 | (Alatise and Hancke, 2017) | Gyroscope integration → heading drift accumulates | Pose Estimation of Mobile Robot Based on Fusion of IMU Data and Vision Data | https://doi.org/10.3390/s17102164 | MEDIUM | WebFetch PMC confirmed |
+| Ch 2 §2.2.1 | (Furgale and Barfoot, 2010) | Paradigm well-suited to repetitive patrol/inspection/transport | Visual teach and repeat for long-range rover autonomy | https://doi.org/10.1002/rob.20342 | HIGH | Existing verified source || Ch 2 §2.2.3 | (Alatise and Hancke, 2017) | Gyroscope integration → heading drift accumulates | Pose Estimation of Mobile Robot Based on Fusion of IMU Data and Vision Data | https://doi.org/10.3390/s17102164 | MEDIUM | WebFetch PMC confirmed |
 | Ch 2 §2.2.3 | (Alatise and Hancke, 2017) | Magnetometer provides absolute heading but susceptible to magnetic disturbance | Pose Estimation of Mobile Robot Based on Fusion of IMU Data and Vision Data | https://doi.org/10.3390/s17102164 | MEDIUM | WebFetch PMC confirmed |
 | Ch 2 §2.2.3 | (Alatise and Hancke, 2017) | Sensor fusion combines gyro/accel/magnetometer for stable absolute orientation | Pose Estimation of Mobile Robot Based on Fusion of IMU Data and Vision Data | https://doi.org/10.3390/s17102164 | HIGH | WebFetch PMC confirmed |
 | Ch 2 §2.2.3 | (Alatise and Hancke, 2017) | Fused sensors require calibration period after power-on | Pose Estimation of Mobile Robot Based on Fusion of IMU Data and Vision Data | https://doi.org/10.3390/s17102164 | MEDIUM | WebFetch PMC confirmed |
@@ -105,9 +103,8 @@ The following `[CITATION NEEDED]` markers were left in place because no suitable
 8. Pahuja & Kumar (2014) — IJSER, Bluetooth robot Android/8051
 9. Pakdaman & Sanaatiyan (2009) — ICCEE 2009, line follower robot
 10. Warden & Situnayake (2020) — O'Reilly book, TinyML
-11. Yamauchi et al. (2017) — ROBOMECH, tracked-vehicle slip odometry
 
-(11 distinct new sources; the running total in 10_references.md is 17 entries including the 6 pre-existing ones.)
+(10 distinct new sources; the running total in 10_references.md is 16 entries including the 6 pre-existing ones.)
 
 ---
 

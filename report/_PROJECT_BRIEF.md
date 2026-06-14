@@ -101,7 +101,7 @@ Decision: **Honest — achievements + limitations.**
 ## 5. PROJECT TECHNICAL FACTS (authoritative — use these, do not contradict)
 
 ### 5.1 What the system is
-**Sentinel Tank V3.0** — a tracked autonomous patrol robot consisting of two
+**Sentinel Tank V3.0** — a wheeled (differential-drive) autonomous patrol robot consisting of two
 tightly-coupled subsystems:
 1. **ESP32-S3 firmware** (Arduino/PlatformIO, C++): runs on the tank, hosts a
    standalone Wi-Fi Access Point, drives all hardware, runs a cooperative
@@ -134,7 +134,7 @@ tightly-coupled subsystems:
   `0x55` trigger, valid range 20–4500 mm; obstacle E-stop threshold 25 cm.
 - **A3144 Hall-effect wheel encoders** (L/R) — interrupt-driven, FALLING edge,
   10 ms debounce. Used for odometry / distance termination.
-- **BTS7960 dual H-bridge motor drivers** — left and right tracks; LEDC PWM.
+- **BTS7960 dual H-bridge motor drivers** — left and right drive wheels; LEDC PWM.
 
 ### 5.4b Power architecture (V3.0 — single buck converter)
 - One **XL4015 buck converter** steps the 24 V pack down to the **5 V system rail**

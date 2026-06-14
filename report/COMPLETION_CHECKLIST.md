@@ -11,7 +11,7 @@ Work top to bottom — items are roughly in dependency order. Chapter 4 is the g
 - [ ] **[YOU]** Record **closed-loop turn accuracy** — does it hit the 2° tolerance? Over/undershoot? L90/R90/180 each.
 - [ ] **[YOU]** Record **teach-and-repeat replay fidelity** — how far off is the robot after 1 lap? After several? Which direction does it drift?
 - [ ] **[YOU]** Record **obstacle e-stop** behaviour (US-100 trigger distance, does it stop reliably).
-- [ ] **[YOU]** Note any **failures/limitations** observed (heading drift, single-encoder issues, track slippage).
+- [ ] **[YOU]** Note any **failures/limitations** observed (heading drift, single-encoder issues, wheel slippage).
 - [ ] **[YOU]** (Optional) Any plots/screenshots/serial logs you captured — these become Ch4 figures.
 
 > Rough notes are fine ("turns overshoot ~5°", "drifts left ~30 cm over 3 laps"). Give these to Claude → **[ME]** writes Chapter 4 (Results & Discussion) around them.
@@ -22,7 +22,7 @@ Work top to bottom — items are roughly in dependency order. Chapter 4 is the g
 - [ ] **[ME]** Refine the **Abstract** to match real Ch4 results.
 
 ## 3. Images (23 total — see FIGURE_MANIFEST.md)
-- [ ] **[YOU]** Photograph your build: Fig **3.1** (bare chassis), **3.21/3.22/3.23** (top/front/side).
+- [ ] **[YOU]** Photograph your build: Fig **3.1** (bare wheeled chassis), **3.21/3.22/3.23** (top/front/side).
 - [ ] **[YOU]** Get component images Fig **3.2–3.14** (datasheet image or photo of your part), including the new Fig **3.12** (XL4015 buck converter).
 - [ ] **[YOU]** Draw diagrams Fig **3.15, 3.17, 3.18, 3.19** (flowcharts) and **3.16** (block diagram) in draw.io/Visio. Text already describes every box & arrow.
 - [ ] **[YOU]** Insert Fig **3.20** schematic — `Schematic_New-Project_2026-06-10.png` in the repo root is already a PNG.

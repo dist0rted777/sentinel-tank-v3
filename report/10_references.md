@@ -1,6 +1,6 @@
 <!--
 REFERENCE LIST — Sentinel Tank V3.0 Final Year Project Report.
-73 entries: the 17 original web-verified sources for the front matter and Chapters
+72 entries: the 16 original web-verified sources for the front matter and Chapters
 1-3, merged with 56 additional sources supplied from the externally compiled,
 DOI-verified bibliography (verified_references_compact.txt; a sample of DOIs was
 independently re-checked against Crossref and all resolved correctly). Sorted
@@ -149,12 +149,10 @@ abbreviated where the full title could not be confirmed.
 
 68. Yamada, S., Ohtani, M., Fukuoka, H., & Nakamura, S. (2026). Monitoring System for Orchard Using Autonomous Patrol Robot. *IIAE ICIAE 2026*. https://doi.org/10.12792/iciae2026.034
 
-69. Yamauchi, G., Nagatani, K., Hashimoto, T., & Fujino, K. (2017). Slip-compensated odometry for tracked vehicle on loose and weak slope. *ROBOMECH Journal, 4*, 27. https://doi.org/10.1186/s40648-017-0095-1
+69. Zacharie (2009). Intelligent OkiKoSenPBX1 Security Patrol Robot via Network and Map-Based Route Planning. *Journal of Computer Science*. https://doi.org/10.3844/jcssp.2009.79.85
 
-70. Zacharie (2009). Intelligent OkiKoSenPBX1 Security Patrol Robot via Network and Map-Based Route Planning. *Journal of Computer Science*. https://doi.org/10.3844/jcssp.2009.79.85
+70. Zhang, N., Warren, M., & Barfoot, T. D. (2018). Eye on the Sky: Upward-Looking Monocular Teach-and-Repeat for Indoor. *Proceedings of the 2018 Conference on Computer and Robot Vision (CRV)*. https://doi.org/10.1109/crv.2018.00056
 
-71. Zhang, N., Warren, M., & Barfoot, T. D. (2018). Eye on the Sky: Upward-Looking Monocular Teach-and-Repeat for Indoor. *Proceedings of the 2018 Conference on Computer and Robot Vision (CRV)*. https://doi.org/10.1109/crv.2018.00056
+71. Zhang, Y., & Zhang, L. (2024). Research on Education Robot Control System Based on ESP32. *Journal of Engineering and Educational Research*. https://doi.org/10.54097/3x86qp78
 
-72. Zhang, Y., & Zhang, L. (2024). Research on Education Robot Control System Based on ESP32. *Journal of Engineering and Educational Research*. https://doi.org/10.54097/3x86qp78
-
-73. Zhu, Y., Zhang, M., & Zhang, Z. (2022). Design of Indoor Disinfecting Intelligent Robot Based on ESP32. *Proceedings of the 2022 4th International Conference on Intelligent Control, Measurement and Signal Processing (ICMSP)*. https://doi.org/10.1109/icmsp55950.2022.9859062
+72. Zhu, Y., Zhang, M., & Zhang, Z. (2022). Design of Indoor Disinfecting Intelligent Robot Based on ESP32. *Proceedings of the 2022 4th International Conference on Intelligent Control, Measurement and Signal Processing (ICMSP)*. https://doi.org/10.1109/icmsp55950.2022.9859062

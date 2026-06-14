@@ -105,22 +105,30 @@ this academic journey possible.
 PERSONAL SECTION — rewrite in your own voice and insert real names before
 submission. Draft below. -->
 
-My deepest gratitude goes to God Almighty for the gift of life, good health, and
-the wisdom to see this project through from conception to completion.
+My deepest gratitude goes to God, who gave me the strength and clarity to see
+this project through from a pile of burnt components to a working machine.
 
-I am profoundly grateful to my supervisor, [supervisor], for the
-guidance, patience, and technical insight offered at every stage of this work.
-The constructive feedback and direction provided were invaluable in shaping both
-the design and the documentation of this project.
+I am sincerely grateful to my supervisor, [supervisor], for the guidance,
+patience, and direction that shaped this work. I also thank the Head of
+Department, [HOD], and the entire academic and technical staff of the
+Department of Mechanical and Mechatronics Engineering, the university, for their support throughout my studies.
 
-I also extend my sincere appreciation to the Head of the Department of
-Mechanical and Mechatronics Engineering, [HOD], and to all the academic and technical
-staff of the department for the knowledge imparted to me throughout my programme
-of study.
+I owe a particular debt to my parents, [INSERT: parents' names], whose
+sacrifices and constant encouragement carried me through every setback,
+including the days when a dead GPIO pin or a burnt motor driver made the whole
+project feel impossible. To my siblings, [INSERT: names], thank you for
+believing in me.
 
-Finally, I am forever indebted to my parents and family for their financial and
-emotional support, and to my friends and colleagues who assisted during the
-construction and testing of the Sentinel Tank. May God bless you all.
+I thank the technicians of the [INSERT: lab/workshop name] for the use of their
+tools and their advice during fabrication and testing. I am grateful to my
+friends and coursemates, especially Abimbola [INSERT: full name] and [INSERT:
+other names], for the late nights, the borrowed multimeter, and the second
+opinions that often pointed me to the fault I had missed.
+
+I will not forget the first time the tank turned a full 180 degrees, drove back
+to me, turned again, and returned to where it had started. After weeks of
+failures, watching it work brought me real joy and the certainty that I could
+finish what I had started. That moment is woven into every page that follows.
 
 ---
 
@@ -133,27 +141,28 @@ PERSONAL/TECHNICAL SECTION — review and refine after Chapter 4 results exist.
 This draft is grounded in the documented system; update result figures once
 Chapter 4 quantifies them. -->
 
-Routine perimeter patrol of fixed routes is a repetitive and labour-intensive
-task that is well suited to automation, yet many low-cost autonomous solutions
-rely on costly sensors or external infrastructure. This project presents the
-design and implementation of the Sentinel Tank, a low-cost, Wi-Fi-controlled
-tracked robot capable of teach-and-repeat autonomous patrol. The system was built
-around an ESP32-S3 microcontroller running cooperative state-machine firmware and
-a companion Android application developed in Kotlin and Jetpack Compose, which
-communicate over a dedicated Wi-Fi access point using the User Datagram Protocol
-(UDP). During the teach phase, an operator manually drives the robot along a
-desired path while the application records a sequence of waypoints comprising
-motion commands, wheel-encoder tick counts, and Inertial Measurement Unit (IMU)
-heading. During the repeat phase, the recorded path is replayed as a perpetual
-back-and-forth patrol, with closed-loop IMU-guided turns, proportional
-compass-corrected straight-line driving, and ultrasonic obstacle detection for
-safety. The integrated system successfully demonstrated manual joystick control,
-real-time battery and heading diagnostics, and reproducible autonomous traversal
-of a taught route. Testing identified limitations in replay fidelity arising from
-heading-drift accumulation and single-encoder distance termination, which are
-documented as directions for future work. The project demonstrates that a
-functional teach-and-repeat patrol robot can be realised using inexpensive,
-commercially available components and a smartphone interface.
+Routine perimeter patrol of fixed routes is repetitive and labour-intensive work
+that suits automation well, yet most low-cost autonomous solutions still depend on
+costly sensors or external infrastructure. This project presents the design and
+implementation of the Sentinel Tank, a low-cost, Wi-Fi-controlled wheeled robot
+that performs teach-and-repeat autonomous patrol. The system was built around an
+ESP32-S3 microcontroller running cooperative state-machine firmware and a
+companion Android application written in Kotlin and Jetpack Compose, communicating
+over a dedicated Wi-Fi access point using the User Datagram Protocol (UDP). During
+the teach phase, an operator drives the robot manually along a desired path while
+the application records a sequence of waypoints holding motion commands,
+wheel-encoder tick counts, and Inertial Measurement Unit (IMU) heading. During the
+repeat phase, the recorded path is replayed as a perpetual back-and-forth patrol,
+using closed-loop IMU-guided turns, proportional compass-corrected straight-line
+driving, and ultrasonic obstacle detection for safety. The integrated system
+demonstrated manual joystick control, real-time battery and heading diagnostics,
+closed-loop turns within a few degrees of their targets, and reproducible
+autonomous traversal of a taught route. Testing also exposed limitations in replay
+fidelity, namely heading-drift accumulation over successive patrol loops and
+systematic distance error from single-encoder termination, which are documented
+honestly and addressed as recommendations for future work. The project shows that
+a functional teach-and-repeat patrol robot can be realised from inexpensive,
+commercially available components and an ordinary smartphone interface.
 
 ---
 
@@ -189,7 +198,7 @@ chapter files during the consistency-review step. -->
 | 2.1.2 The Rise of Low-Cost Microcontroller Robotics | [p] |
 | 2.2 Core Technical Concepts | [p] |
 | 2.2.1 Teach-and-Repeat / Route-Following Navigation | [p] |
-| 2.2.2 Wheel and Track Odometry and Dead-Reckoning | [p] |
+| 2.2.2 Wheel Odometry and Dead-Reckoning | [p] |
 | 2.2.3 Inertial Measurement and Heading Estimation | [p] |
 | 2.2.4 Closed-Loop Control: Proportional and PID Control | [p] |
 | 2.2.5 Ultrasonic Ranging and Obstacle Detection | [p] |
@@ -217,10 +226,25 @@ chapter files during the consistency-review step. -->
 | 3.2.7.4 Odometry and Distance | [p] |
 | 3.2.8 Teach-and-Repeat Method | [p] |
 | 3.2.9 Software Development Tools | [p] |
+| **CHAPTER FOUR — RESULTS AND DISCUSSION** | [p] |
+| 4.1 Test Setup and Procedure | [p] |
+| 4.2 Communication and Connectivity | [p] |
+| 4.3 Sensor Accuracy | [p] |
+| 4.3.1 Battery Monitoring | [p] |
+| 4.3.2 Ultrasonic Ranging | [p] |
+| 4.3.3 IMU Heading | [p] |
+| 4.4 Encoder Calibration | [p] |
+| 4.5 Closed-Loop Spin-Turn Accuracy | [p] |
+| 4.6 Linear-Node Drive Accuracy | [p] |
+| 4.7 Obstacle Emergency-Stop | [p] |
+| 4.8 Teach-and-Repeat Patrol Replay | [p] |
+| 4.9 Power and Endurance | [p] |
+| 4.10 Development Challenges and Fault Diagnosis | [p] |
+| 4.11 Discussion | [p] |
+| **CHAPTER FIVE — CONCLUSION AND RECOMMENDATION** | [p] |
+| 5.1 Conclusion | [p] |
+| 5.2 Recommendations | [p] |
 | References | [p] |
-
-<!-- Chapters Four (Results and Discussion) and Five (Conclusion and
-Recommendation) are not part of this drafting pass and are to be added later. -->
 
 ---
 
@@ -232,6 +256,18 @@ Recommendation) are not part of this drafting pass and are to be added later. --
 | Table 2.2 | Article Review Summary of Reviewed Works and System Types | [p] |
 | Table 3.1 | Active GPIO Pin Assignment for the Sentinel Tank V3.0 (post-migration) | [p] |
 | Table 3.2 | Principal UDP Packet Vocabulary of the Sentinel Tank V3.0 | [p] |
+| Table 4.1 | Test Parameters and Reference Instruments | [p] |
+| Table 4.2 | Communication-Link Performance versus Separation Distance | [p] |
+| Table 4.3 | INA226 Reported Voltage versus Multimeter Reference | [p] |
+| Table 4.4 | US-100 Reported Distance versus True Distance | [p] |
+| Table 4.5 | BNO055 Reported Heading versus True Heading, Before and After Calibration | [p] |
+| Table 4.6 | Encoder Calibration Constants | [p] |
+| Table 4.7 | Closed-Loop Spin-Turn Accuracy over Repeated Trials | [p] |
+| Table 4.8 | Linear-Node Distance and Heading-Hold Accuracy | [p] |
+| Table 4.9 | Obstacle Emergency-Stop Trigger and Stopping Distance | [p] |
+| Table 4.10 | Patrol Endpoint Position Error over Successive Loops | [p] |
+| Table 4.11 | Power Consumption and Endurance | [p] |
+| Table 4.12 | Repetition Accuracy of the Sentinel Tank in the Context of Reviewed Systems | [p] |
 
 ---
 
@@ -239,7 +275,7 @@ Recommendation) are not part of this drafting pass and are to be added later. --
 
 | Figure | Title | Page |
 |---|---|---|
-| Figure 3.1 | Tracked skid-steer chassis used as the mobile platform | [p] |
+| Figure 3.1 | Wheeled differential-drive chassis used as the mobile platform | [p] |
 | Figure 3.2 | Two 12 V batteries connected in series to form the 24 V supply | [p] |
 | Figure 3.3 | Connecting wires and jumper leads | [p] |
 | Figure 3.4 | Solderless breadboard used for signal distribution | [p] |
@@ -262,6 +298,11 @@ Recommendation) are not part of this drafting pass and are to be added later. --
 | Figure 3.21 | Assembled Sentinel Tank — top view | [p] |
 | Figure 3.22 | Assembled Sentinel Tank — front view | [p] |
 | Figure 3.23 | Assembled Sentinel Tank — side view | [p] |
+| Figure 4.1 | Command latency and heartbeat loss versus phone-to-robot separation | [p] |
+| Figure 4.2 | US-100 distance error, head-on and at an oblique target angle | [p] |
+| Figure 4.3 | Closed-loop turn accuracy, including the 180° pivot before and after encoder-gated deceleration | [p] |
+| Figure 4.4 | Linear-node distance error and lateral deviation versus target distance | [p] |
+| Figure 4.5 | Accumulation of patrol endpoint position error over successive loops | [p] |
 
 ---
 

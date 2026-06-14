@@ -18,10 +18,10 @@ Acquisition legend:
 
 | Fig | Location (§) | What to capture | Source line currently says |
 |---|---|---|---|
-| 3.1 | 3.1.1 Materials | The bare tracked tank chassis with both track assemblies visible (before electronics mounted) | `[SOURCE NEEDED]` → write "(Author's photograph)" |
+| 3.1 | 3.1.1 Materials | The bare wheeled chassis with the two rear drive wheels and front gate-roller casters visible (before electronics mounted) | `[SOURCE NEEDED]` → write "(Author's photograph)" |
 | 3.21 | 3.2.6 Assembled System | Top view of finished robot — controller, IMU, power monitor visible | `[SOURCE NEEDED]` → "(Author's photograph)" |
 | 3.22 | 3.2.6 Assembled System | Front view — the forward-facing US-100 sonar | `[SOURCE NEEDED]` → "(Author's photograph)" |
-| 3.23 | 3.2.6 Assembled System | Side view — tracks and motor drivers | `[SOURCE NEEDED]` → "(Author's photograph)" |
+| 3.23 | 3.2.6 Assembled System | Side view — wheels and motor drivers | `[SOURCE NEEDED]` → "(Author's photograph)" |
 
 ## B. Component / material images to supply yourself (13)
 
