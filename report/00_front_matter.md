@@ -19,9 +19,9 @@ AUTONOMOUS PATROL ROBOT (THE SENTINEL TANK)**
 
 BY
 
-**dist0rted777**
+**[STUDENT FULL NAME]**
 
-[redacted]
+[MATRIC NUMBER]
 
 SUBMITTED
 
@@ -29,7 +29,7 @@ TO
 
 DEPARTMENT OF MECHANICAL AND MECHATRONICS ENGINEERING
 
-the university IN PARTIAL FULFILMENT OF THE
+[UNIVERSITY NAME] IN PARTIAL FULFILMENT OF THE
 REQUIREMENT FOR THE AWARD OF
 THE DEGREE BACHELOR OF SCIENCE (B.SC.) IN MECHATRONICS ENGINEERING
 
@@ -39,7 +39,7 @@ SUPERVISED
 
 BY
 
-[supervisor]
+[SUPERVISOR NAME]
 
 </div>
 
@@ -48,14 +48,14 @@ BY
 <!-- Page i -->
 # DECLARATION
 
-I hereby declare that this research has been carried out by I, dist0rted777
-with the matriculation number [redacted] and submitted to the Department of
-Mechanical and Mechatronics Engineering, the university in partial fulfilment of the
+I hereby declare that this research has been carried out by I, [STUDENT FULL NAME]
+with the matriculation number [MATRIC NUMBER] and submitted to the Department of
+Mechanical and Mechatronics Engineering, [UNIVERSITY NAME] in partial fulfilment of the
 requirements for the award of Bachelor of Science (B.Sc.) degree in Mechatronics Engineering.
 
 &nbsp;
 
-dist0rted777 ……………………………………
+[STUDENT FULL NAME] ……………………………………
 
 Student &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Signature and Date
 
@@ -64,20 +64,20 @@ Student &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Signature a
 <!-- Page ii -->
 # CERTIFICATION
 
-I hereby certify that this research has been executed by dist0rted777 and
-admitted to the Department of Mechanical and Mechatronics Engineering, the university in
+I hereby certify that this research has been executed by [STUDENT FULL NAME] and
+admitted to the Department of Mechanical and Mechatronics Engineering, [UNIVERSITY NAME] in
 partial fulfilment of the requirements for the award of Bachelor of Science
 (B.Sc.) degree in Mechatronics Engineering.
 
 &nbsp;
 
-[supervisor] ……………………………………...
+[SUPERVISOR NAME] ……………………………………...
 
 Supervisor &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Signature and Date
 
 &nbsp;
 
-[HOD] ……………………………………...
+[HEAD OF DEPARTMENT] ……………………………………...
 
 Head of Department &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Signature and Date
 
@@ -108,10 +108,10 @@ submission. Draft below. -->
 My deepest gratitude goes to God, who gave me the strength and clarity to see
 this project through from a pile of burnt components to a working machine.
 
-I am sincerely grateful to my supervisor, [supervisor], for the guidance,
+I am sincerely grateful to my supervisor, [SUPERVISOR NAME], for the guidance,
 patience, and direction that shaped this work. I also thank the Head of
-Department, [HOD], and the entire academic and technical staff of the
-Department of Mechanical and Mechatronics Engineering, the university, for their support throughout my studies.
+Department, [HEAD OF DEPARTMENT], and the entire academic and technical staff of the
+Department of Mechanical and Mechatronics Engineering, [UNIVERSITY NAME], for their support throughout my studies.
 
 I owe a particular debt to my parents, [INSERT: parents' names], whose
 sacrifices and constant encouragement carried me through every setback,

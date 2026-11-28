@@ -28,8 +28,7 @@ produced against the two report-writing guidelines in the repository root.
   reserved for them.
 
 ## Your to-do before submission
-1. ~~Fill identity fields in `00_front_matter.md`.~~ **Done** (dist0rted777
-   dist0rted777, [redacted], Mechanical and Mechatronics Engineering, the university, B.Sc. Mechatronics Engineering, Supervisor [supervisor], HOD [HOD], June 2026). Still **rewrite the Dedication and
+1. ~~Fill identity fields in `00_front_matter.md`.~~ **Done** (identity fields removed from the public copy and replaced with placeholders). Still **rewrite the Dedication and
    Acknowledgements in your own voice** — they are personal sections.
 2. Resolve every `[CITATION NEEDED]` marker (Ch1 ~8–10, Ch2 ~39–57) with a real
    source and add it to `10_references.md`. These are deliberate — the guideline
